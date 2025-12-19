@@ -50,5 +50,18 @@ func main() {
 		Apr                // 4
 	)
 
-	fmt.Printf("Jan - %d, Apr - %d", Jan, Apr)
+	fmt.Printf("Jan - %d, Apr - %d\n", Jan, Apr)
+
+	fmt.Printf("Addition 2 + 2 = %d\n", add(2, 2))
+
+	sum, product := sumAndProduct(10, 10)
+	fmt.Printf("Sum: %d, Product: %d\n", sum, product)
+}
+
+func add(a int, b int) int {
+	return a + b
+}
+
+func sumAndProduct(a, b int) (int, int) {
+	return a + b, a * b
 }

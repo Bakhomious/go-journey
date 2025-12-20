@@ -1,7 +1,7 @@
 package main
 
 import (
-	"beginnerGo/5_exercise/exercise"
+	"basics/5_exercise/exercise"
 )
 
 func main() {

@@ -36,6 +36,7 @@ type WorkoutStore interface {
 	CreateWorkout(*Workout) (*Workout, error)
 	GetWorkoutByID(id int64) (*Workout, error)
 	UpdateWorkout(*Workout) error
+	DeleteWorkout(id int64) error
 }
 
 func (pg *PostgresWorkoutStore) CreateWorkout(workout *Workout) (*Workout, error) {
@@ -61,7 +62,7 @@ func (pg *PostgresWorkoutStore) CreateWorkout(workout *Workout) (*Workout, error
 		return nil, err
 	}
 
-	for _, entry := range workout.Entries {
+	for i := range workout.Entries {
 		query := `
 		INSERT INTO workout_entries (workout_id, exercise_name, sets, reps, duration_seconds, weight, notes, order_index)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -71,14 +72,14 @@ func (pg *PostgresWorkoutStore) CreateWorkout(workout *Workout) (*Workout, error
 		err = tx.QueryRow(
 			query,
 			workout.ID,
-			entry.ExerciseName,
-			entry.Sets,
-			entry.Reps,
-			entry.DurationSeconds,
-			entry.Weight,
-			entry.Notes,
-			entry.OrderIndex,
-		).Scan(&entry.ID)
+			workout.Entries[i].ExerciseName,
+			workout.Entries[i].Sets,
+			workout.Entries[i].Reps,
+			workout.Entries[i].DurationSeconds,
+			workout.Entries[i].Weight,
+			workout.Entries[i].Notes,
+			workout.Entries[i].OrderIndex,
+		).Scan(&workout.Entries[i].ID)
 		if err != nil {
 			return nil, err
 		}
@@ -105,7 +106,7 @@ func (pg *PostgresWorkoutStore) GetWorkoutByID(id int64) (*Workout, error) {
 		&workout.Title,
 		&workout.Description,
 		&workout.DuationMinutes,
-		workout.CaloriesBurned,
+		&workout.CaloriesBurned,
 	)
 	if err == sql.ErrNoRows {
 		return nil, nil
@@ -212,4 +213,27 @@ func (pg *PostgresWorkoutStore) UpdateWorkout(workout *Workout) error {
 	}
 
 	return tx.Commit()
+}
+
+func (pg *PostgresWorkoutStore) DeleteWorkout(id int64) error {
+	query := `
+	DELETE FROM workouts
+	WHERE id = $1
+	`
+
+	result, err := pg.db.Exec(query, id)
+	if err != nil {
+		return err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rowsAffected == 0 {
+		return sql.ErrNoRows
+	}
+
+	return nil
 }
